@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Jadwal Pelayanan Multimedia & Soundsystem</title>
+<title>Jadwal Pelayanan Multimedia</title>
 <style>
 :root{--bg:#eef1ea;--card:#fff;--ink:#1c2a22;--line:#c5cdc0;--acc:#2f6b3a;--red:#b3100f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#131915;--card:#1d2620;--ink:#e8eee6;--line:#3b493e;--acc:#6fbf7d;--red:#ff7a70;color-scheme:dark}}
@@ -43,7 +43,7 @@ canvas{display:block;width:100%;height:auto;margin-top:12px}
 
 <section id="login">
 <h2>Masuk untuk membuat jadwal</h2>
-<div class="bar"><input id="u" placeholder="Username" autocomplete="username"><input id="p" type="password" placeholder="Password" autocomplete="current-password"><button id="in">Masuk</button></div>
+<div class="bar"><input id="p" type="password" placeholder="Password" autocomplete="current-password"><button id="in">Masuk</button></div>
 </section>
 
 <div id="admin" hidden>
@@ -62,8 +62,8 @@ canvas{display:block;width:100%;height:auto;margin-top:12px}
 <button id="addR">Tambah baris</button>
 </section>
 <section>
-<h2>Ganti username dan password</h2>
-<div class="bar"><input id="nu" placeholder="Username baru"><input id="np" type="password" placeholder="Password baru"><button id="save">Simpan akun</button></div>
+<h2>Ganti password</h2>
+<div class="bar"><input id="np" type="password" placeholder="Password baru"><button id="save">Simpan password</button></div>
 </section>
 </div>
 </main>
@@ -73,10 +73,9 @@ canvas{display:block;width:100%;height:auto;margin-top:12px}
    Setelah mengubahnya, naikkan angka "versi" agar browser memakai pengaturan baru. */
 const CONFIG={
  versi:1,
- judulWeb:'Jadwal Pelayanan Multimedia & Soundsystem',
- username:'admin',
+ judulWeb:'Jadwal Pelayanan Multimedia',
  password:'gkjwmanukan',
- judulTabel:'Januari-2027',
+ judulTabel:'Des-26',
  nama:'Angel,Daniel,Dita,Diska,Ervan,Gerryn,Hezki,Ica,Juan,Keane,Kevin,Raka,Rara,Rere,Rinno,Tera,Yoel,Yoga,Yordan',
  warnaLCD:'#92d050',
  warnaStreaming:'#dce6f1',
@@ -85,7 +84,7 @@ const CONFIG={
 };
 const $=i=>document.getElementById(i),KEY='jadwal-mm-v1';
 const R=(d,t,lcd,sound,kam='',obs='')=>({d:'2026-12-'+d,t,lcd,sound,live:!!kam,kam,obs});
-let S={versi:CONFIG.versi,updated:0,title:CONFIG.judulTabel,user:CONFIG.username,pass:CONFIG.password,
+let S={versi:CONFIG.versi,updated:0,title:CONFIG.judulTabel,pass:CONFIG.password,
 names:CONFIG.nama.split(','),
 rows:[R('06','06:00','Gerryn','Yoel'),R('06','08:00','Yordan','Yoel','Rinno','Keane'),R('06','18:00','Angel','Juan'),
 R('13','06:00','Tera','Yoga'),R('13','08:00','Yordan','Yoga','Keane','Rere'),R('13','18:00','Raka','Daniel'),
@@ -93,7 +92,7 @@ R('20','06:00','Rara','Yoel'),R('20','08:00','Hezki','Yoel','Ervan','Rinno'),R('
 R('24','18:00','Juan','Rere','Ervan','Keane'),R('25','07:00','Angel','Yoga','Rinno','Rere'),
 R('27','06:00','Dita','Rere'),R('27','08:00','Ica','Rere','Rinno','Keane'),R('27','18:00','Diska','Daniel'),
 R('31','19:00','Tera','Rere','Ervan','Rinno')]};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.rows&&s.versi===CONFIG.versi)S=s}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.rows&&s.versi===CONFIG.versi){S=s;if(S.pass==='mulmed manukan')S.pass=CONFIG.password}}catch(e){}
 let view='lcd';
 const store=()=>{S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('msg').textContent='Perubahan tidak bisa disimpan di browser ini. Unduh hasilnya sebelum menutup halaman.'}};
 const day=d=>d?['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][new Date(d+'T00:00').getDay()]:'';
@@ -134,7 +133,7 @@ function change(){store();draw();editor()}
 function tab(v){view=v;$('tLcd').className=v==='lcd'?'on':'';$('tStr').className=v==='str'?'on':'';$('out').replaceChildren();draw()}
 $('tLcd').onclick=()=>tab('lcd');$('tStr').onclick=()=>tab('str');
 const auth=on=>{$('view').hidden=$('admin').hidden=!on;$('login').hidden=on;if(on)editor()};
-$('in').onclick=()=>{if($('u').value===S.user&&$('p').value===S.pass){$('p').value='';$('msg').textContent='';auth(true)}else $('msg').textContent='Username atau password salah.'};
+$('in').onclick=()=>{if($('p').value===S.pass){$('p').value='';$('msg').textContent='';auth(true)}else $('msg').textContent='Password salah.'};
 $('p').onkeydown=e=>{if(e.key==='Enter')$('in').click()};
 $('out2').onclick=()=>auth(false);
 $('title').onchange=e=>{S.title=e.target.value;store();draw()};
@@ -146,7 +145,7 @@ $('gen').onclick=()=>{const m=$('month').value;if(!m){$('msg').textContent='Pili
  armed=false;$('gen').textContent='Buat bulan baru';const [y,mo]=m.split('-').map(Number);S.rows=[];
  for(let d=1;d<=new Date(y,mo,0).getDate();d++)if(new Date(y,mo-1,d).getDay()===0)['06:00','08:00','18:00'].forEach(t=>S.rows.push({d:m+'-'+String(d).padStart(2,'0'),t,lcd:'',sound:'',live:t==='08:00',kam:'',obs:''}));
  S.title=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][mo-1]+'-'+String(y).slice(2);change()};
-$('save').onclick=()=>{const u=$('nu').value.trim(),p=$('np').value;if(!u||p.length<6){$('msg').textContent='Isi username dan password minimal 6 karakter.';return}S.user=u;S.pass=p;$('nu').value=$('np').value='';store();$('msg').textContent='Akun disimpan.';$('msg').scrollIntoView()};
+$('save').onclick=()=>{const p=$('np').value;if(p.length<6){$('msg').textContent='Password minimal 6 karakter.';return}S.pass=p;$('np').value='';store();$('msg').textContent='Password disimpan.';$('msg').scrollIntoView()};
 const dl=window.claude&&window.claude.use?window.claude.use('downloads'):Promise.resolve(null);
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{
  const f=b.dataset.x,c=$('cv'),name=(view==='lcd'?'Jadwal-LCD-Sound-':'Jadwal-Streaming-')+S.title.replace(/[^\w-]/g,'_')+'.'+f;
