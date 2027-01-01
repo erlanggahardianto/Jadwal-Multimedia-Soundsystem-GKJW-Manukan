@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Jadwal Pelayanan Multimedia & Soundsystem</title>
+<title>Jadwal Pelayanan Multimedia</title>
 <style>
 :root{--bg:#eef1ea;--card:#fff;--ink:#1c2a22;--line:#c5cdc0;--acc:#2f6b3a;--red:#b3100f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#131915;--card:#1d2620;--ink:#e8eee6;--line:#3b493e;--acc:#6fbf7d;--red:#ff7a70;color-scheme:dark}}
@@ -49,7 +49,7 @@ canvas{display:block;width:100%;height:auto;margin-top:12px}
 <div id="admin" hidden>
 <section>
 <h2>Judul dan bulan</h2>
-<div class="bar"><input id="title" aria-label="Judul tabel"><input id="month" type="month" aria-label="Bulan baru"><button id="gen">Buat bulan baru</button><button id="out2">Keluar</button><button id="json">Unduh data.json</button></div>
+<div class="bar"><input id="title" aria-label="Judul tabel"><select id="bln" aria-label="Pilih bulan"></select><select id="thn" aria-label="Pilih tahun"></select><button id="undo" hidden>Kembalikan jadwal sebelumnya</button><button id="out2">Keluar</button><button id="json">Unduh data.json</button></div>
 </section>
 <section>
 <h2>Daftar nama</h2>
@@ -73,9 +73,9 @@ canvas{display:block;width:100%;height:auto;margin-top:12px}
    Setelah mengubahnya, naikkan angka "versi" agar browser memakai pengaturan baru. */
 const CONFIG={
  versi:1,
- judulWeb:'Jadwal Pelayanan Multimedia & Soundsystem',
+ judulWeb:'Jadwal Pelayanan Multimedia',
  password:'gkjwmanukan',
- judulTabel:'Januari-2027',
+ judulTabel:'Des-26',
  nama:'Angel,Daniel,Dita,Diska,Ervan,Gerryn,Hezki,Ica,Juan,Keane,Kevin,Raka,Rara,Rere,Rinno,Tera,Yoel,Yoga,Yordan',
  warnaLCD:'#92d050',
  warnaStreaming:'#dce6f1',
@@ -139,12 +139,18 @@ $('out2').onclick=()=>auth(false);
 $('title').onchange=e=>{S.title=e.target.value;store();draw()};
 $('addN').onclick=()=>{const n=$('nm').value.trim();if(n&&!S.names.includes(n)){S.names.push(n);S.names.sort();$('nm').value='';change()}};
 $('addR').onclick=()=>{const l=S.rows[S.rows.length-1];S.rows.push({d:l?l.d:'',t:'08:00',lcd:'',sound:'',live:false,kam:'',obs:''});change()};
-let armed=false;
-$('gen').onclick=()=>{const m=$('month').value;if(!m){$('msg').textContent='Pilih bulan dulu.';return}
- if(!armed){armed=true;$('gen').textContent='Klik lagi untuk mengganti jadwal';return}
- armed=false;$('gen').textContent='Buat bulan baru';const [y,mo]=m.split('-').map(Number);S.rows=[];
+const BLN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+$('bln').append(new Option('Pilih bulan',''),...BLN.map((n,i)=>new Option(n,i+1)));
+for(let y=new Date().getFullYear()-1,e=y+7;y<e;y++)$('thn').append(new Option(y,y));
+$('thn').value=new Date().getFullYear();
+let backup=null;
+const gen=()=>{const mo=+$('bln').value,y=+$('thn').value;if(!mo)return;
+ if(!backup)backup=JSON.stringify({title:S.title,rows:S.rows});
+ const m=y+'-'+String(mo).padStart(2,'0');S.rows=[];
  for(let d=1;d<=new Date(y,mo,0).getDate();d++)if(new Date(y,mo-1,d).getDay()===0)['06:00','08:00','18:00'].forEach(t=>S.rows.push({d:m+'-'+String(d).padStart(2,'0'),t,lcd:'',sound:'',live:t==='08:00',kam:'',obs:''}));
- S.title=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][mo-1]+'-'+String(y).slice(2);change()};
+ S.title=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'][mo-1]+'-'+String(y).slice(2);$('undo').hidden=false;change()};
+$('bln').onchange=$('thn').onchange=gen;
+$('undo').onclick=()=>{Object.assign(S,JSON.parse(backup));backup=null;$('undo').hidden=true;$('bln').value='';change()};
 $('save').onclick=()=>{const p=$('np').value;if(p.length<6){$('msg').textContent='Password minimal 6 karakter.';return}S.pass=p;$('np').value='';store();$('msg').textContent='Password disimpan.';$('msg').scrollIntoView()};
 const dl=window.claude&&window.claude.use?window.claude.use('downloads'):Promise.resolve(null);
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{
