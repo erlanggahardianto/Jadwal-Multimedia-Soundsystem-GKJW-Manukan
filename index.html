@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Jadwal Pelayanan Multimedia & Soundsystem</title>
+<title>Jadwal Pelayanan Multimedia</title>
 <style>
 :root{--bg:#eef1ea;--card:#fff;--ink:#1c2a22;--line:#c5cdc0;--acc:#2f6b3a;--red:#b3100f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#131915;--card:#1d2620;--ink:#e8eee6;--line:#3b493e;--acc:#6fbf7d;--red:#ff7a70;color-scheme:dark}}
@@ -23,12 +23,13 @@ canvas{display:block;width:100%;height:auto;margin-top:12px}
 .chip button{border:0;color:var(--red);padding:0 8px}
 #msg{color:var(--red);min-height:1.5em}
 #out img{width:100%}
+#rep{width:100%;border-collapse:collapse}#rep th,#rep td{border:1px solid var(--line);padding:4px 8px;text-align:center}#rep th:first-child,#rep td:first-child{text-align:left}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
-<h1>Jadwal Pelayanan Multimedia & Soundsystem</h1>
+<h1>Jadwal Pelayanan Multimedia</h1>
 <div id="msg" role="status"></div>
 <section id="view" hidden>
 <div class="bar">
@@ -39,6 +40,8 @@ canvas{display:block;width:100%;height:auto;margin-top:12px}
 </div>
 <canvas id="cv" role="img" aria-label="Pratinjau tabel jadwal"></canvas>
 <div id="out"></div>
+<h2 style="margin-top:16px">Rekap tugas bulan ini</h2>
+<div style="overflow-x:auto"><table id="rep"></table></div>
 </section>
 
 <section id="login">
@@ -73,9 +76,9 @@ canvas{display:block;width:100%;height:auto;margin-top:12px}
    Setelah mengubahnya, naikkan angka "versi" agar browser memakai pengaturan baru. */
 const CONFIG={
  versi:1,
- judulWeb:'Jadwal Pelayanan Multimedia & Soundsystem',
+ judulWeb:'Jadwal Pelayanan Multimedia',
  password:'gkjwmanukan',
- judulTabel:'Januari 2027',
+ judulTabel:'Des-26',
  nama:'Angel,Daniel,Dita,Diska,Ervan,Gerryn,Hezki,Ica,Juan,Keane,Kevin,Raka,Rara,Rere,Rinno,Tera,Yoel,Yoga,Yordan',
  warnaLCD:'#92d050',
  warnaStreaming:'#dce6f1',
@@ -97,7 +100,15 @@ let view='lcd';
 const store=()=>{S.updated=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){$('msg').textContent='Perubahan tidak bisa disimpan di browser ini. Unduh hasilnya sebelum menutup halaman.'}};
 const day=d=>d?['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][new Date(d+'T00:00').getDay()]:'';
 
+function report(){
+ const F=['lcd','sound','kam','obs'],c={};S.names.forEach(n=>c[n]=[0,0,0,0]);
+ S.rows.forEach(r=>F.forEach((k,i)=>{const n=r[k];if(n&&(i<2||r.live))(c[n]=c[n]||[0,0,0,0])[i]++}));
+ const tr=(v,t)=>{const x=el('tr');v.forEach(s=>x.append(el(t,{textContent:s})));return x};
+ const list=Object.entries(c).map(([n,v])=>[n,...v,v[0]+v[1]+v[2]+v[3]]).sort((a,b)=>b[5]-a[5]||a[0].localeCompare(b[0]));
+ $('rep').replaceChildren(tr(['Nama','LCD','Sound','Kamera','OBS/VMIX','Total'],'th'),...list.map(v=>tr(v,'td')));
+}
 function draw(){
+ report();
  const L=view==='lcd',cols=L?[['Tanggal',110],['Ibadah',125],['Pukul',105],['LCD',200],['Sound',145],['LIVE STREAMING',165]]:[['Tanggal',105],['Ibadah',125],['Pukul',100],['Kamera',160],['OBS/VMIX',160]];
  const W=cols.reduce((a,c)=>a+c[1],0),g={};
  S.rows.filter(r=>L||r.live).sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t)).forEach(r=>(g[r.d]=g[r.d]||[]).push(r));
