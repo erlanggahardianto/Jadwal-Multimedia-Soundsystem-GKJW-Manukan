@@ -25,7 +25,7 @@ canvas{display:block;width:100%;height:auto;margin-top:12px}
 .split aside{position:sticky;top:8px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px}
 #pv{width:auto;max-width:100%;max-height:calc(100vh - 90px);margin:8px auto 0}
 @media(max-width:900px){.split{display:block}.split aside{top:0;z-index:5;margin-bottom:10px}#pv{max-height:34vh}}
-.week{background:var(--week,#8f8410);color:#fff;font-weight:bold;padding:6px 10px;border-radius:4px;margin-top:14px}
+.week{background:var(--week,#202124);color:#fff;font-weight:bold;padding:6px 10px;border-radius:4px;margin-top:14px}
 #colors label{font-size:12px;display:flex;flex-direction:column}#colors input{width:80px;height:36px;padding:2px}
 .savebar{position:sticky;bottom:8px;z-index:6;order:9;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:14px}
 #admin{display:flex;flex-direction:column}
@@ -183,7 +183,7 @@ function editor(){
  chips('ibChips',S.ibadah,'ibadah');
  const css=getComputedStyle(document.documentElement);
  $('colors').replaceChildren(...Object.entries(LABEL).map(([k,t])=>{const l=el('label',{textContent:t}),i=el('input',{type:'color'});
-  i.value=S.colors[k]||DEF[k]||css.getPropertyValue(k).trim()||'#8f8410';i.oninput=()=>{S.colors[k]=i.value;store();draw()};l.append(i);return l}));
+  i.value=S.colors[k]||DEF[k]||css.getPropertyValue(k).trim()||'#202124';i.oninput=()=>{S.colors[k]=i.value;store();draw()};l.append(i);return l}));
  const week=d=>{if(!d)return '';const x=new Date(d+'T00:00');x.setDate(x.getDate()+(7-x.getDay())%7);return x.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})};
  let last=null,no=0;const out=[];
  [...S.rows].sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t)).forEach(r=>{
